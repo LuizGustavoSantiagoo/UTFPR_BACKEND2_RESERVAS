@@ -12,8 +12,14 @@
 
             <flux:sidebar.nav class="h-[90vh]">
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('dashboard') }}
+                    <flux:sidebar.item :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                        <i class="fa-solid fa-home text-xl"></i>
+                        {{ __('Dashboard') }}
+                    </flux:sidebar.item>
+                    
+                    <flux:sidebar.item :href="route('blocks.index')" :current="request()->routeIs('blocks.index')" wire:navigate>
+                        <i class="fa-solid fa-boxes-stacked text-xl"></i>
+                        {{ __('Blocos') }}
                     </flux:sidebar.item>
 
 
