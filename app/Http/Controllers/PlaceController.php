@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Block;
 use App\Models\Place;
+use App\Models\PlacePhoto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PlaceController extends Controller
 {
@@ -133,8 +135,11 @@ class PlaceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Place $place)
+    public function destroyPhoto(PlacePhoto $photo)
     {
-        //
+        Storage::disk('public')->delete($photo->path);
+        $photo->delete();
+
+        return redirect()->route('place.index')->with('success', 'Foto Apagada com sucesso!');
     }
 }

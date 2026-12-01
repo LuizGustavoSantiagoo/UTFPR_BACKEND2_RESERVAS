@@ -171,4 +171,51 @@ class PlaceTest extends TestCase
         $response->assertSessionHasErrors('photos.0');
         $this->assertDatabaseCount('place', 0);
     }
+
+    private function createPlaceWithPhotos(int $quantity): Place
+    {
+        $photos = [];
+        for ($i = 1; $i <= $quantity; $i++) {
+            $photos[] = UploadedFile::fake()->image("sala{$i}.jpg");
+        }
+
+        $this->post(route('place.store'), [
+            'block_id' => Block::factory()->create()->id,
+            'name' => 'Laboratório com fotos',
+            'type' => 'laboratório',
+            'photos' => $photos,
+        ]);
+
+        return Place::first();
+    }
+
+    public function test_delete_photo_and_record(): void
+    {
+        Storage::fake('public');
+        $this->asAdmin();
+
+        $photo = $this->createPlaceWithPhotos(1)->photos->first();
+        Storage::disk('public')->assertExists($photo->path);
+
+        $response = $this->delete(route('place-photos.destroy', $photo));
+
+        $response->assertRedirect(route('place.index'));
+        Storage::disk('public')->assertMissing($photo->path);
+        $this->assertDatabaseMissing('place_photo', ['id' => $photo->id]);
+    }
+
+    public function test_delete_photo_keeps_other_photos(): void
+    {
+        Storage::fake('public');
+        $this->asAdmin();
+
+        $place = $this->createPlaceWithPhotos(2);
+        [$deleted, $kept] = $place->photos;
+
+        $this->delete(route('place-photos.destroy', $deleted));
+
+        $this->assertCount(1, $place->fresh()->photos);
+        Storage::disk('public')->assertExists($kept->path);
+        $this->assertDatabaseHas('place_photo', ['id' => $kept->id]);
+    }
 }

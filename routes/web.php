@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('blocks/{block}', [BlockController::class, 'update'])->name('blocks.update');
 
     Route::resource('place', PlaceController::class);
+    Route::delete('place-photos/{photo}', [PlaceController::class, 'destroyPhoto'])->name('place-photos.destroy');
 });
 
 require __DIR__.'/settings.php';

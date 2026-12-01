@@ -103,10 +103,17 @@
                                         <flux:heading size="lg" class="mb-4">Fotos de {{ $place->name }}</flux:heading>
                                         <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
                                             @foreach ($place->photos as $photo)
-                                                <a href="{{ Storage::url($photo->path) }}" target="_blank" title="{{ $photo->original_name }}">
-                                                    <img src="{{ Storage::url($photo->path) }}" alt="{{ $photo->original_name }}"
-                                                        class="aspect-video w-full rounded-lg object-cover ring-1 ring-zinc-600 hover:opacity-80">
-                                                </a>
+                                                <div class="flex justify-center flex-col">
+                                                    <a href="{{ Storage::url($photo->path) }}" target="_blank" title="{{ $photo->original_name }}">
+                                                        <img src="{{ Storage::url($photo->path) }}" alt="{{ $photo->original_name }}"
+                                                            class="aspect-video w-full rounded-lg object-cover ring-1 ring-zinc-600 hover:opacity-80">
+                                                    </a>
+                                                    <form method="POST" action="{{route('place-photos.destroy', $photo)}}">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="border rounded-lg text-red-500 p-2 border-red-600 hover:text-white hover:bg-red-600 w-full"><i class="fa-regular fa-trash-can"></i></button>
+                                                    </form>
+                                                </div>
                                             @endforeach
                                         </div>
                                     </flux:modal>
