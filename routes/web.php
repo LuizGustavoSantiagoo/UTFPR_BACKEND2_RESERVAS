@@ -15,7 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('blocks/{block}/status', [BlockController::class, 'toggleStatus'])->name('blocks.toggle-status');
     Route::put('blocks/{block}', [BlockController::class, 'update'])->name('blocks.update');
 
-    Route::resource('place', PlaceController::class);
+    Route::resource('place', PlaceController::class)->except(['create', 'show', 'edit', 'destroy']);
     Route::delete('place-photos/{photo}', [PlaceController::class, 'destroyPhoto'])->name('place-photos.destroy');
 });
 

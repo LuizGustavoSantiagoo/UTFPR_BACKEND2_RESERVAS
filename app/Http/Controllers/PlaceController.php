@@ -5,15 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Block;
 use App\Models\Place;
 use App\Models\PlacePhoto;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class PlaceController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): View
     {
         $places = Place::all();
         $blocks = Block::all();
@@ -23,14 +25,9 @@ class PlaceController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create() {}
-
-    /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'block_id' => ['required', 'integer', 'exists:block,id'],
@@ -65,34 +62,16 @@ class PlaceController extends Controller
         $validated['created_by'] = auth()->id();
 
         $place = Place::create($validated);
-        if ($place) {
-            $place->addPhotos($request->file('photos', []));
-        }
+        $place->addPhotos($request->file('photos', []));
 
         return redirect()->route('place.index')
             ->with('success', 'Lugar cadastrado com sucesso.');
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Place $place)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Place $place)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Place $place)
+    public function update(Request $request, Place $place): RedirectResponse
     {
         $validated = $request->validate([
             'block_id' => ['required', 'integer', 'exists:block,id'],
@@ -135,7 +114,7 @@ class PlaceController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroyPhoto(PlacePhoto $photo)
+    public function destroyPhoto(PlacePhoto $photo): RedirectResponse
     {
         Storage::disk('public')->delete($photo->path);
         $photo->delete();
