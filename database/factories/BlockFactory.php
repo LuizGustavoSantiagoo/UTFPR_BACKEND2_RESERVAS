@@ -18,10 +18,9 @@ class BlockFactory extends Factory
     public function definition(): array
     {
         return $block = [
-            "name" => fake()->unique()->words(2, true),
-            "description" => fake()->sentence(),
-            "status" => "active"
+            'name' => fake()->unique()->words(2, true),
+            'description' => fake()->sentence(),
+            'status' => 'active',
         ];
     }
-
 }

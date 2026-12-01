@@ -9,6 +9,15 @@
                 <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 hover:stroke-gray-800" />
             </div>
             </a>
+
+            <a href="{{ route('place.index') }}">
+                <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700 flex justify-center flex-col items-center">
+                    <i class="fa-regular fa-building text-5xl" style="color: rgb(112, 112, 112);"></i>    
+                    <h2 class="font-bold">Ambientes</h2>
+                    <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 hover:stroke-gray-800" />
+                </div>
+            </a>
+
             <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
                 <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20 hover:stroke-gray-800" />
             </div>

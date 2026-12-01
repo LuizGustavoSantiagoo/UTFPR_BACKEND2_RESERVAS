@@ -17,9 +17,14 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                     
-                    <flux:sidebar.item :href="route('blocks.index')" :current="request()->routeIs('blocks.index')" wire:navigate>
+                    <flux:sidebar.item :href="route('blocks.index')" :current="request()->routeIs('block.index')" wire:navigate>
                         <i class="fa-solid fa-boxes-stacked text-xl"></i>
                         {{ __('Blocos') }}
+                    </flux:sidebar.item>
+                    
+                    <flux:sidebar.item :href="route('place.index')" :current="request()->routeIs('place.index')" wire:navigate>
+                        <i class="fa-regular fa-building text-xl"></i>
+                        {{ __('Ambientes') }}
                     </flux:sidebar.item>
 
 

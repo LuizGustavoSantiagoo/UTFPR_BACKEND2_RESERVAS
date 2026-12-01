@@ -22,5 +22,8 @@ class DatabaseSeeder extends Seeder
             ['email' => 'test@example.com'],
             ['name' => 'Test User', 'password' => '12345678', 'email_verified_at' => now(), 'born_date' => '2000-01-01', 'role' => Role::Admin],
         );
+
+        $this->call(BlockSeeder::class);
+        $this->call(PlaceSeeder::class);
     }
 }
