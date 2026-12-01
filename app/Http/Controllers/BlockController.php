@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBlockRequest;
+use App\Http\Requests\UpdateBlockRequest;
 use App\Models\Block;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BlockController extends Controller
@@ -16,19 +17,9 @@ class BlockController extends Controller
         return view('pages.blocks.index', compact('blocks'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreBlockRequest $request): RedirectResponse
     {
-        $validate = $request->validate([
-            'name' => 'required',
-            'status' => 'required',
-            'description' => 'nullable',
-        ],
-            [
-                'name.required' => 'O nome não pode estar vazio!',
-                'status.required' => 'O block precisade um status',
-            ]);
-
-        Block::create($validate);
+        Block::create($request->validated());
 
         return redirect()->route('blocks.index')->with('success', 'Item criado!');
     }
@@ -41,29 +32,22 @@ class BlockController extends Controller
         return redirect()->route('blocks.index')->with('success', 'Status atualizado!');
     }
 
-    public function update(Request $request, Block $block): RedirectResponse
+    public function update(UpdateBlockRequest $request, Block $block): RedirectResponse
     {
-        $validate = $request->validate([
-            'name' => 'required',
-            'status' => 'required',
-            'description' => 'nullable',
-        ],
-            [
-                'name.required' => 'O nome não pode estar vazio!',
-                'status.required' => 'O block precisade um status',
-            ]);
-
-        $block->update($validate);
+        $block->update($request->validated());
 
         return back()->with('success', 'Bloco atualizado.');
     }
 
     public function destroy(Block $block): RedirectResponse
     {
-        if ($block->delete()) {
-            return redirect()->route('blocks.index')->with('success', 'Bloco deletado!');
-        } else {
-            return redirect()->route('blocks.index')->with('error', 'Erro ao apagar bloco!');
+        if ($block->Place()->exists()) {
+            return redirect()->route('blocks.index')
+                ->with('error', 'Não é possível apagar um bloco que possui ambientes.');
         }
+
+        $block->delete();
+
+        return redirect()->route('blocks.index')->with('success', 'Bloco deletado!');
     }
 }
