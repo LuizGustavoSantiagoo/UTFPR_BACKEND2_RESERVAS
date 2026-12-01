@@ -22,7 +22,7 @@
                         <flux:subheading>Preencha os dados do bloco.</flux:subheading>
                     </div>
 
-                    <flux:input name="name" label="Nome" />
+                    <flux:input name="name" label="Nome" :value="old('name')" />
 
                     <flux:select name="status" label="Status">
                         <flux:select.option value='active'>Ativo</flux:select.option>
@@ -88,7 +88,7 @@
                                     <flux:heading size="lg">Editar {{ $block->name }}</flux:heading>
                                 </div>
 
-                                <flux:input name="name" label="Nome" value="{{ $block->name }}" />
+                                <flux:input name="name" label="Nome" :value="old('name', $block->name)" />
 
                                 <flux:select name="status" label="Status">
                                     <flux:select.option value='active'>Ativo</flux:select.option>
