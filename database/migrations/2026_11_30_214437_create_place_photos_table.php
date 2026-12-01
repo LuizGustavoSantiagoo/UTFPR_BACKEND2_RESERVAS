@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('places', function (Blueprint $table) {
+        Schema::create('place_photo', function (Blueprint $table) {
             $table->id();
-            $table->string('nome');
-            $table->string('bloco');
-            $table->unsignedInteger('capacidade')->nullable();
-            $table->text('descricao')->nullable();
+            $table->foreignId('place_id')->constrained('place')->cascadeOnDelete();
+            $table->string('path');
+            $table->string('original_name');
             $table->timestamps();
         });
     }
@@ -26,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('places');
+        Schema::dropIfExists('place_photo');
     }
 };
