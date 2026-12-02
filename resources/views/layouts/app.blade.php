@@ -3,23 +3,32 @@
         {{ $slot }}
     </flux:main>
 
-    <flux:toast />
-
     @if (session('success') || session('error') || $errors->any())
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                @if (session('success'))
-                    Flux.toast({ variant: 'success', text: @js(session('success')) });
-                @endif
-
-                @if (session('error'))
-                    Flux.toast({ variant: 'danger', text: @js(session('error')) });
-                @endif
-
-                @if ($errors->any())
-                    Flux.toast({ variant: 'danger', heading: 'Corrija os campos', text: @js($errors->first()) });
-                @endif
+    <script>
+        {{-- espera o Alpine iniciar: antes disso o toast do sidebar ainda não escuta o evento --}}
+        document.addEventListener('alpine:initialized', () => {
+            @if (session('success'))
+            Flux.toast({
+                variant: 'success',
+                text: @js(session('success'))
             });
-        </script>
+            @endif
+
+            @if (session('error'))
+            Flux.toast({
+                variant: 'danger',
+                text: @js(session('error'))
+            });
+            @endif
+
+            @if ($errors->any())
+            Flux.toast({
+                variant: 'danger',
+                heading: 'Corrija os campos',
+                text: @js($errors->first())
+            });
+            @endif
+        });
+    </script>
     @endif
 </x-layouts::app.sidebar>
