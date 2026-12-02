@@ -8,6 +8,7 @@ use App\Models\Block;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -60,6 +61,8 @@ class PlaceController extends Controller
      */
     public function destroyPhoto(PlacePhoto $photo): RedirectResponse
     {
+        Gate::authorize('update', $photo->Place);
+
         Storage::disk('public')->delete($photo->path);
         $photo->delete();
 

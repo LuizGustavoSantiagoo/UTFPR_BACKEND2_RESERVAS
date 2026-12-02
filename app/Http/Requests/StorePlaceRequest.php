@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Role;
 use App\Models\Place;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +14,7 @@ class StorePlaceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->role === Role::Admin;
+        return $this->user()->can('create', Place::class);
     }
 
     /**

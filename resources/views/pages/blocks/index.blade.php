@@ -9,10 +9,11 @@
             </h3>
         </div>
         <div>
+            @can('create', App\Models\Block::class)
             <flux:modal.trigger name="create-block">
                 <button class="bg-white hover:bg-gray-400 text-zinc-950 hover:text-white rounded-lg px-3 py-2">+ Novo bloco</button>
             </flux:modal.trigger>
-
+            @endcan
             <flux:modal name="create-block" class="w-full max-w-lg">
                 <form action="{{ route('blocks.store') }}" method="POST" class="space-y-6">
                     @csrf
@@ -66,18 +67,24 @@
                     </flux:table.cell>
 
                     <flux:table.cell class="py-0 overflow-hidden">
+                        @can('update', $block)
                         <form action="{{ route('blocks.toggle-status', $block) }}" method="POST">
                             @csrf
                             @method('PATCH')
                             <flux:switch :checked="$block->status === 'active'" onchange="this.closest('form').submit()" class="bg-red-600" />
                         </form>
+                        @else
+                        {{ $block->status === 'active' ? 'Ativo' : 'Inativo' }}
+                        @endcan
                     </flux:table.cell>
 
                     <flux:table.cell variant="strong" class="flex flex-row gap-3">
 
+                        @can('update', $block)
                         <flux:modal.trigger name="edit-block">
                             <button type="submit" class="border rounded-lg text-amber-400 p-2 border-amber-400 hover:text-white"><i class="fa-solid fa-pen"></i></button>
                         </flux:modal.trigger>
+                        @endcan
 
                         <flux:modal name="edit-block" class="w-full max-w-lg">
                             <form action="{{ route('blocks.update', $block) }}" method="POST" class="space-y-6">
@@ -107,11 +114,13 @@
                             </form>
                         </flux:modal>
 
+                        @can('delete', $block)
                         <form action="{{ route('blocks.destroy', $block) }}" method="post">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="border rounded-lg text-red-600 p-2 border-red-600 hover:text-white"><i class="fa-regular fa-trash-can"></i></button>
                         </form>
+                        @endcan
 
                     </flux:table.cell>
 

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBlockRequest;
 use App\Http\Requests\UpdateBlockRequest;
 use App\Models\Block;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class BlockController extends Controller
@@ -26,6 +27,7 @@ class BlockController extends Controller
 
     public function toggleStatus(Block $block): RedirectResponse
     {
+        Gate::authorize('update', $block);
         $block->status = $block->status === 'active' ? 'inactive' : 'active';
         $block->save();
 
@@ -41,6 +43,7 @@ class BlockController extends Controller
 
     public function destroy(Block $block): RedirectResponse
     {
+        Gate::authorize('delete', $block);
         if ($block->Place()->exists()) {
             return redirect()->route('blocks.index')
                 ->with('error', 'Não é possível apagar um bloco que possui ambientes.');
