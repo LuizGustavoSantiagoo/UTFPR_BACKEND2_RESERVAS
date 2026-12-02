@@ -29,6 +29,16 @@ Desenvolver um sistema web que centralize o cadastro de ambientes e o processo d
 - Oferecer a visualização da ocupação de cada ambiente por data.
 - Aplicar na prática os conceitos da disciplina: rotas, controllers, models, migrations, autenticação, autorização, validação e envio de e-mails com o framework Laravel.
 
+## Módulos aplicados
+
+Os cinco módulos da disciplina escolhidos para a entrega final, na mesma ordem em que aparecem no vídeo:
+
+1. **Módulo 07 - Forms e Validação**: a validação de blocos e ambientes fica em Form Requests (`StoreBlockRequest`, `UpdateBlockRequest`, `StorePlaceRequest`, `UpdatePlaceRequest`), com mensagens em pt-BR. Os erros aparecem no campo do formulário e em um toast.
+2. **Módulo 09 - Migrações e Relacionamentos**: migrations de `block`, `place` e `place_photos`. Um bloco tem vários ambientes, um ambiente pode ter subambientes (`parent_id`) e várias fotos. A chave estrangeira com `restrictOnDelete` impede apagar um bloco que ainda tem ambientes.
+3. **Módulo 10 - Integridade e Integração**: factories e seeders para popular o banco, testes automatizados com `RefreshDatabase` e CI no GitHub Actions rodando Pint, PHPStan e PHPUnit contra MySQL.
+4. **Módulo 11 - Policies e Testes de Feature**: `BlockPolicy` e `PlacePolicy` definem que só o administrador cria, edita e exclui. As policies são usadas nos Form Requests, nos controllers (`Gate::authorize`) e nas views (`@can`), e os testes de feature verificam o 403 para o usuário comum.
+5. **Módulo 12 - Upload de Arquivos**: cadastro de até 5 fotos por ambiente (jpg ou png, até 2 MB cada), salvas no disco `public`, com exclusão individual de cada foto.
+
 ## Funcionalidades
 
 ### Perfis de usuário
@@ -109,7 +119,7 @@ A verificação de e-mail está habilitada no Fortify e tem as telas corresponde
 
 **A modelagem descrita na próxima seção é o alvo da Sprint 1, não o estado atual do banco.** Quem clonar o projeto agora e rodar as migrations encontrará o esquema da modelagem inicial, anterior às decisões de 26/09/2026:
 
-- Não existem blocos, subambientes, responsáveis nem grade de funcionamento. `places` é uma tabela plana, com `nome`, `bloco` (texto), `capacidade` e `descricao`.
+- Não existem blocos, subambientes, responsáveis nem grade de funcionamento. `place` é uma tabela plana, com `nome`, `bloco` (texto), `capacidade` e `descricao`.
 - `place_schedules` guarda faixas fixas por ambiente - a grade ainda não é única.
 - `reservations` aponta para uma linha da grade (`schedule_id` + `date`), e sua restrição `UNIQUE (schedule_id, date)` faz a primeira solicitação **pendente** travar o horário - o oposto da regra descrita em *Fluxo de reserva*.
 - `role` só conhece `admin` e `user`; não há `manager`.
@@ -126,12 +136,12 @@ erDiagram
     users ||--o{ block_user : "responde por"
     blocks ||--o{ block_user : "tem responsável"
     users ||--o{ passkeys : possui
-    blocks ||--o{ places : agrupa
-    places |o--o{ places : "contém"
-    places ||--o{ reservations : recebe
+    blocks ||--o{ place : agrupa
+    place |o--o{ place : "contém"
+    place ||--o{ reservations : recebe
     reservations ||--|{ reservation_slots : ocupa
     blocks ||--o{ closures : fecha
-    places ||--o{ closures : fecha
+    place ||--o{ closures : fecha
 
     users {
         bigint id PK
@@ -157,7 +167,7 @@ erDiagram
         bigint user_id PK, FK
     }
 
-    places {
+    place {
         bigint id PK
         bigint block_id FK
         bigint parent_id FK "nullable = ambiente"
@@ -312,10 +322,10 @@ Table block_user {
   Note: 'Responsáveis por bloco. Um usuário pode responder por mais de um bloco; um bloco pode ter mais de um responsável.'
 }
 
-Table places {
+Table place {
   id                        bigint       [pk, increment]
   block_id                  bigint       [not null, ref: > blocks.id, note: 'em subambiente, igual ao do pai']
-  parent_id                 bigint       [null, ref: > places.id, note: 'NULL = ambiente; preenchido = subambiente']
+  parent_id                 bigint       [null, ref: > place.id, note: 'NULL = ambiente; preenchido = subambiente']
   name                      varchar(120) [not null]
   type                      varchar(40)  [not null, note: 'sala | laboratório | auditório | quadra | ...']
   description               text         [null]
@@ -361,7 +371,7 @@ Table closures {
   id         bigint       [pk, increment]
   date       date         [not null]
   block_id   bigint       [null, ref: > blocks.id]
-  place_id   bigint       [null, ref: > places.id]
+  place_id   bigint       [null, ref: > place.id]
   starts_at  time         [null, note: 'nulo = dia inteiro']
   ends_at    time         [null, note: 'nulo = dia inteiro']
   reason     varchar(160) [not null]
@@ -385,7 +395,7 @@ Table closures {
 
 Table reservations {
   id           bigint             [pk, increment]
-  place_id     bigint             [not null, ref: > places.id, note: 'ambiente ou subambiente']
+  place_id     bigint             [not null, ref: > place.id, note: 'ambiente ou subambiente']
   user_id      bigint             [not null, ref: > users.id, note: 'quem solicitou, ou quem registrou a reserva direta']
   origin       reservation_origin [not null, default: 'request']
   date         date               [not null, note: 'data local da reserva']
@@ -413,7 +423,7 @@ Table reservations {
 Table reservation_slots {
   id             bigint  [pk, increment]
   reservation_id bigint  [not null, ref: > reservations.id]
-  place_id       bigint  [not null, ref: > places.id, note: 'copiado da reserva para compor o índice único']
+  place_id       bigint  [not null, ref: > place.id, note: 'copiado da reserva para compor o índice único']
   date           date    [not null]
   starts_at      time    [not null, note: 'início do slot, alinhado à grade']
   active_key     tinyint [null, note: '1 quando a reserva está deferida; NULL caso contrário']
@@ -470,7 +480,7 @@ Table password_reset_tokens {
 | `users` | Usuários do sistema. `role` distingue administrador, responsável de bloco (`manager`) e usuário comum. O cadastro público cria `user`; as outras contas, o administrador cria |
 | `blocks` | Blocos. São organização, não recebem reserva: agrupam ambientes e têm responsáveis |
 | `block_user` | Quem responde por qual bloco (N:N) |
-| `places` | Ambientes e subambientes, na mesma tabela: `parent_id` nulo é ambiente. Guarda os parâmetros que limitam a solicitação do usuário |
+| `place` | Ambientes e subambientes, na mesma tabela: `parent_id` nulo é ambiente. Guarda os parâmetros que limitam a solicitação do usuário |
 | `operating_hours` | A grade única da universidade: uma linha por dia da semana, com a janela de funcionamento. Padrão seg a sex, 06h às 23h |
 | `closures` | Fechamentos: feriado, manutenção, evento. O escopo vem do par `block_id`/`place_id` - ambos nulos fecha o câmpus |
 | `reservations` | Solicitações, reservas diretas e seu desfecho, com o registro de quem decidiu, indeferiu ou cancelou |
@@ -480,7 +490,7 @@ Table password_reset_tokens {
 ### Decisões de modelagem
 
 - **A grade é única e guarda a regra, não os horários.** `operating_hours` tem uma linha por dia da semana com a janela de funcionamento da universidade. Os slots de 60 minutos são calculados dessa janela no momento da consulta - 17 valores por dia, nada materializado. Não existe grade por ambiente: todo lugar funciona no horário da universidade.
-- **Ambiente e subambiente são a mesma coisa em níveis diferentes.** Uma tabela `places` com `parent_id` resolve os dois sem polimorfismo. Reservar o ambiente ocupa todos os seus subambientes; reservar um subambiente ocupa parcialmente o pai. Dois subambientes irmãos não se afetam. Bloco não entra nessa conta: é organização.
+- **Ambiente e subambiente são a mesma coisa em níveis diferentes.** Uma tabela `place` com `parent_id` resolve os dois sem polimorfismo. Reservar o ambiente ocupa todos os seus subambientes; reservar um subambiente ocupa parcialmente o pai. Dois subambientes irmãos não se afetam. Bloco não entra nessa conta: é organização.
 - **Responsável é uma relação, não só um papel.** `role = manager` diz o que a pessoa é; `block_user` diz de quais blocos ela cuida. A autorização para deferir, reservar diretamente, cancelar ou fechar consulta a pivô - o administrador passa direto.
 - **Solicitação pendente não ocupa o horário.** `active_key` fica nulo em `reservation_slots` enquanto a reserva está pendente, indeferida ou cancelada. Várias pessoas podem disputar o mesmo slot, e o responsável decide.
 - **A exclusividade é garantida pelo banco, slot a slot.** `UNIQUE (place_id, date, starts_at, active_key)` torna impossível duas reservas deferidas no mesmo lugar e slot, mesmo que duas pessoas defiram ao mesmo tempo - e mesmo em reservas de vários horários, porque cada slot é uma linha. O bloqueio entre ambiente e subambiente é garantido pela transação, que trava o ambiente-raiz antes de decidir. A verificação em PHP existe para dar uma mensagem amigável, não para garantir a regra.
