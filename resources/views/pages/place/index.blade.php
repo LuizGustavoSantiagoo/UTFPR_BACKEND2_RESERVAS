@@ -93,14 +93,14 @@
                                 @empty
                                 <span class="text-sm text-zinc-500">Sem fotos</span>
                                 @endforelse
-                                @if ($place->photos->count() > 3)
+                                @if ($place->photos->isNotEmpty())
                                 <flux:modal.trigger name="photos-place-{{ $place->id }}">
-                                    <button type="button" class="flex size-12 cursor-pointer items-center justify-center rounded-md bg-zinc-700 text-sm font-bold hover:bg-zinc-600">+{{ $place->photos->count() - 3 }}</button>
+                                    <button type="button" class="flex size-12 cursor-pointer items-center justify-center rounded-md bg-zinc-700 text-sm font-bold hover:bg-zinc-600"><i class="fa-solid fa-images"></i></button>
                                 </flux:modal.trigger>
                                 @endif
                             </div>
 
-                            @if ($place->photos->count() > 3)
+                            @if ($place->photos->isNotEmpty())
                             <flux:modal name="photos-place-{{ $place->id }}" class="w-full max-w-4xl">
                                 <flux:heading size="lg" class="mb-4">Fotos de {{ $place->name }}</flux:heading>
                                 <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
